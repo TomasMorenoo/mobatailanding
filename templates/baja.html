@@ -1,0 +1,10 @@
+{% extends '_base.html' %}
+{% block title %}Botón de baja — MOBATAI{% endblock %}
+{% block content %}
+<div class="legal">
+    <h1>Botón de baja</h1>
+    <p class="fecha">Resolución 316/2018 de la Secretaría de Comercio.</p>
+    <p>Pedí la baja de tu suscripción. No se te cobran más períodos y el plan sigue activo hasta el fin del período ya pagado. Tus datos se conservan; si querés, también podés pedir una copia o que los borremos.</p>
+    {% with boton='Dar de baja mi suscripción', tipo='baja' %}{% include '_solicitud_form.html' %}{% endwith %}
+</div>
+{% endblock %}

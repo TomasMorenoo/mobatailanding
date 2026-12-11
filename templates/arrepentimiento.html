@@ -1,0 +1,10 @@
+{% extends '_base.html' %}
+{% block title %}Botón de arrepentimiento — MOBATAI{% endblock %}
+{% block content %}
+<div class="legal">
+    <h1>Botón de arrepentimiento</h1>
+    <p class="fecha">Resolución 424/2020 de la Secretaría de Comercio Interior.</p>
+    <p>Si contrataste un plan por internet, podés revocar la aceptación dentro de los 10 días corridos desde que lo contrataste, sin costo ni explicación. Te devolvemos lo que pagaste por el mismo medio de pago.</p>
+    {% with boton='Arrepentirme de la contratación', tipo='arrepentimiento' %}{% include '_solicitud_form.html' %}{% endwith %}
+</div>
+{% endblock %}

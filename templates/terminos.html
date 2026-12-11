@@ -1,0 +1,59 @@
+{% extends '_base.html' %}
+{% block title %}Términos y condiciones — MOBATAI{% endblock %}
+{% block content %}
+<div class="legal">
+    <h1>Términos y condiciones</h1>
+    <p class="fecha">Última actualización: diciembre de 2026 · Borrador para revisión legal</p>
+
+    <h2>1. Quiénes somos</h2>
+    <p>MOBATAI es un sistema web de gestión para negocios de servicios recurrentes, prestado por [RAZÓN SOCIAL], CUIT [CUIT], con domicilio en [DOMICILIO] ("MOBATAI"). Contacto: [EMAIL DE CONTACTO].</p>
+
+    <h2>2. El servicio</h2>
+    <p>Al registrarte creás una cuenta con la que podés gestionar uno o más negocios. Todos los planes incluyen las mismas funciones; cambian la cantidad de casas (clientes) y de empleados. El dueño de la cuenta no cuenta como empleado.</p>
+
+    <h2>3. Prueba gratis</h2>
+    {% if prueba.dias %}
+    <p>Cada negocio nuevo tiene {{ prueba.dias }} días de prueba gratis{% if not prueba.pide_tarjeta %}, sin pedir tarjeta{% endif %}. Al terminar, el negocio queda pausado hasta que elijas y pagues un plan. Tus datos se conservan.</p>
+    {% else %}
+    <p>Por el momento no ofrecemos período de prueba gratis.</p>
+    {% endif %}
+
+    <h2>4. Planes, precios y pagos</h2>
+    <ul>
+        <li>Los precios están en pesos argentinos y se publican en la sección Precios.</li>
+        <li>El plan mensual se paga por Mercado Pago con débito automático.</li>
+        <li>El plan anual se paga por adelantado por Mercado Pago o por transferencia bancaria. Pagado por transferencia tiene {{ desc_transferencia }}% de descuento sobre el precio de lista.</li>
+        <li>Del segundo negocio en adelante de una misma cuenta, cada negocio tiene {{ desc_negocio }}% de descuento sobre el precio de lista de su plan.</li>
+    </ul>
+
+    <h2>5. Ajuste de precios</h2>
+    <p>Los precios mensuales se ajustan cada trimestre según el Índice de Precios al Consumidor (IPC) publicado por el INDEC para ese trimestre, multiplicado por 1,5. Avisamos el nuevo precio por email con al menos 15 días de anticipación. El plan anual mantiene su precio durante los 12 meses pagados.</p>
+
+    <h2>6. Límites del plan</h2>
+    <p>Si llegás al tope de casas o empleados de tu plan, podés pasar a un nivel o plan superior en cualquier momento. La diferencia se cobra a partir del siguiente período.</p>
+
+    <h2>7. Referidos</h2>
+    <p>Quien recomienda MOBATAI gana 1 mes gratis por cada negocio referido que paga su primer mes (si paga anual, su período se extiende 1 mes). El negocio referido paga su primer mes con 50% de descuento.</p>
+
+    <h2>8. Baja y arrepentimiento</h2>
+    <ul>
+        <li>Podés dar de baja tu suscripción en cualquier momento desde el <a href="{{ url_for('baja') }}">Botón de baja</a>. No hay permanencia ni penalidades; el plan sigue activo hasta el fin del período pagado.</li>
+        <li>Podés revocar la contratación dentro de los 10 días corridos desde que la hiciste con el <a href="{{ url_for('arrepentimiento') }}">Botón de arrepentimiento</a>, y te devolvemos lo pagado.</li>
+    </ul>
+
+    <h2>9. Tus datos</h2>
+    <p>Los datos que cargás son tuyos. Cómo los tratamos está en la <a href="{{ url_for('privacidad') }}">Política de privacidad</a>.</p>
+
+    <h2>10. Uso aceptable</h2>
+    <p>No podés usar MOBATAI para actividades ilegales, para cargar datos de terceros sin derecho a hacerlo, ni para intentar acceder a información de otros negocios.</p>
+
+    <h2>11. Disponibilidad y responsabilidad</h2>
+    <p>Trabajamos para que el servicio esté disponible siempre y hacemos backups diarios, pero puede haber interrupciones por mantenimiento o causas ajenas. MOBATAI no responde por daños indirectos ni lucro cesante derivados del uso del sistema, en la medida que lo permita la ley.</p>
+
+    <h2>12. Cambios en estos términos</h2>
+    <p>Si cambiamos estos términos, avisamos por email antes de que entren en vigencia.</p>
+
+    <h2>13. Ley aplicable</h2>
+    <p>Rige la ley argentina. Para consumidores rige la Ley 24.240 de Defensa del Consumidor.</p>
+</div>
+{% endblock %}

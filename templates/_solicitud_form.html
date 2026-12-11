@@ -1,0 +1,49 @@
+<form class="form-box" id="sol-form" novalidate>
+    <div class="flash danger" id="sol-err" hidden></div>
+    <div class="fld"><label for="nombre">Nombre y apellido *</label><input id="nombre" name="nombre" required maxlength="200"></div>
+    <div class="fld"><label for="email">Email de la cuenta *</label><input id="email" name="email" type="email" required maxlength="254"></div>
+    <div class="fld"><label for="negocio">Nombre del negocio</label><input id="negocio" name="negocio" maxlength="200"></div>
+    <div class="fld"><label for="mensaje">Comentario (opcional)</label><textarea id="mensaje" name="mensaje" rows="3" maxlength="2000"></textarea></div>
+    <button class="btn-hero-primary btn-main" type="submit" id="sol-btn">{{ boton }}</button>
+    <p class="legal-acepta">Te mandamos el código de seguimiento a tu email.</p>
+</form>
+<div class="form-box sol-ok" id="sol-ok" hidden>
+    <h2><i class="bi bi-check-circle" style="color:var(--green);"></i> Solicitud recibida</h2>
+    <p>Tu código de seguimiento es</p>
+    <p class="codigo" id="sol-codigo"></p>
+    <p>Te lo mandamos a <strong id="sol-email"></strong>. Te respondemos dentro de las 24 horas hábiles.</p>
+</div>
+<script>
+(function() {
+    const API = {{ (sistema_url ~ '/cuenta/api/solicitud-legal')|tojson }};
+    const TIPO = {{ tipo|tojson }};
+    const f = document.getElementById('sol-form'), btn = document.getElementById('sol-btn'), err = document.getElementById('sol-err');
+    f.addEventListener('submit', async e => {
+        e.preventDefault();
+        err.hidden = true;
+        const d = Object.fromEntries(new FormData(f));
+        if (!d.nombre.trim() || !d.email.includes('@')) {
+            err.textContent = 'Completá tu nombre y un email válido.';
+            err.hidden = false;
+            return;
+        }
+        btn.disabled = true;
+        try {
+            const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...d, tipo: TIPO }) });
+            const res = await r.json();
+            if (res.ok) {
+                document.getElementById('sol-codigo').textContent = res.codigo;
+                document.getElementById('sol-email').textContent = d.email.trim().toLowerCase();
+                f.hidden = true;
+                document.getElementById('sol-ok').hidden = false;
+                return;
+            }
+            err.textContent = res.errors ? Object.values(res.errors).join(' · ') : (r.status === 429 ? 'Demasiados intentos. Probá más tarde.' : 'No se pudo enviar la solicitud.');
+        } catch (_) {
+            err.textContent = 'No se pudo conectar con el servidor. Intentá de nuevo.';
+        }
+        err.hidden = false;
+        btn.disabled = false;
+    });
+})();
+</script>

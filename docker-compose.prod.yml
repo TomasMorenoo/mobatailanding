@@ -2,8 +2,15 @@ services:
   web:
     build: .
     container_name: mobataihome
-    restart: always
     ports:
-      - "${APP_PORT:-5010}:3000"
+      - "5002:8000"
     env_file:
       - .env
+    environment:
+      CONFIG_PATH: /data/config.json
+    volumes:
+      - landing_data:/data
+    restart: unless-stopped
+
+volumes:
+  landing_data:

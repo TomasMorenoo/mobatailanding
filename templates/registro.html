@@ -1,0 +1,126 @@
+{% extends '_base.html' %}
+{% block title %}Crear cuenta — MOBATAI{% endblock %}
+
+{% block content %}
+<div class="legal" style="max-width:600px;">
+    <h1>Crear cuenta</h1>
+    <p class="fecha">{% if prueba.dias %}{{ prueba.dias }} días gratis.{% if not prueba.pide_tarjeta %} Sin tarjeta de crédito.{% endif %}{% endif %}</p>
+
+    <div class="form-box">
+        <div class="flash danger" id="err-banner"{% if planes %} hidden{% endif %}>{% if not planes %}No pudimos cargar los planes. Probá de nuevo en un rato.{% endif %}</div>
+
+        <div class="fld">
+            <label for="f-plan">Plan</label>
+            <select id="f-plan">
+                {% for p in planes %}{% for n in p.niveles %}
+                <option value="{{ p.id }}|{{ n.id }}" {% if p.id == plan_sel and n.id == nivel_sel %}selected{% endif %}>
+                    {{ p.nombre }} {{ n.nombre }} · {% if n.casas %}{{ n.casas }} casas{% else %}casas ilimitadas{% endif %} · {% if n.empleados is none %}empleados ilimitados{% elif n.empleados == 0 %}solo vos{% else %}{{ n.empleados }} empleados{% endif %} · ${{ n.mensual|pesos }}/mes
+                </option>
+                {% endfor %}{% endfor %}
+            </select>
+        </div>
+        <div class="fld">
+            <label for="f-periodo">Pago</label>
+            <select id="f-periodo">
+                <option value="mensual" {% if periodo_sel == 'mensual' %}selected{% endif %}>Mensual</option>
+                <option value="anual" {% if periodo_sel == 'anual' %}selected{% endif %}>Anual · 2 meses gratis</option>
+            </select>
+        </div>
+
+        <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+            <div class="fld"><label for="f-nombre">Nombre *</label><input id="f-nombre" autocomplete="given-name"><div class="err" id="e-nombre"></div></div>
+            <div class="fld"><label for="f-apellido">Apellido *</label><input id="f-apellido" autocomplete="family-name"><div class="err" id="e-apellido"></div></div>
+        </div>
+        <div class="fld"><label for="f-email">Email *</label><input id="f-email" type="email" autocomplete="email"><div class="err" id="e-email"></div></div>
+        <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+            <div class="fld"><label for="f-telefono">Teléfono *</label><input id="f-telefono" type="tel" autocomplete="tel" placeholder="11 1234-5678"><div class="err" id="e-telefono"></div></div>
+            <div class="fld"><label for="f-fecha">Fecha de nacimiento *</label><input id="f-fecha" type="date" autocomplete="bday"><div class="err" id="e-fecha"></div></div>
+        </div>
+        <div class="fld">
+            <label for="f-password">Contraseña *</label>
+            <input id="f-password" type="password" autocomplete="new-password" placeholder="8+ caracteres · mayúscula · minúscula · número · símbolo">
+            <div class="err" id="e-password"></div>
+        </div>
+        <div class="fld">
+            <label for="f-password2">Repetir contraseña *</label>
+            <input id="f-password2" type="password" autocomplete="new-password">
+            <div class="err" id="e-password2"></div>
+        </div>
+
+        <button class="btn-hero-primary btn-main" id="btn-submit" type="button">
+            <i class="bi bi-rocket-takeoff"></i> {% if prueba.dias %}Crear cuenta gratis{% else %}Crear cuenta{% endif %}
+        </button>
+        <p class="legal-acepta">Al registrarte aceptás los <a href="{{ url_for('terminos') }}" target="_blank">Términos y condiciones</a> y la <a href="{{ url_for('privacidad') }}" target="_blank">Política de privacidad</a>.</p>
+        <p class="legal-acepta">¿Ya tenés cuenta? <a href="{{ login_url }}">Iniciá sesión</a></p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+    const API = {{ (sistema_url ~ '/cuenta/api/registro')|tojson }};
+    const CHECK = {{ (sistema_url ~ '/cuenta/api/check-email')|tojson }};
+    const $ = id => document.getElementById(id);
+    const CAMPOS = ['nombre','apellido','email','telefono','fecha','password','password2'];
+
+    function err(id, msg) {
+        const inp = $('f-' + id), e = $('e-' + id);
+        inp.classList.toggle('error', !!msg);
+        e.textContent = msg || '';
+        e.classList.toggle('show', !!msg);
+    }
+
+    let t = null;
+    $('f-email').addEventListener('input', () => {
+        clearTimeout(t);
+        const email = $('f-email').value.trim().toLowerCase();
+        if (!email.includes('@') || email.length < 5) return;
+        t = setTimeout(async () => {
+            try {
+                const d = await (await fetch(CHECK + '?email=' + encodeURIComponent(email))).json();
+                err('email', d.available ? '' : 'Ya existe una cuenta con ese email');
+            } catch (_) {}
+        }, 600);
+    });
+
+    function validar() {
+        let ok = true;
+        const v = id => $('f-' + id).value.trim();
+        ['nombre','apellido','telefono','fecha'].forEach(id => { const m = v(id) ? '' : 'Requerido'; err(id, m); if (m) ok = false; });
+        if (!v('email').includes('@')) { err('email', 'Email inválido'); ok = false; } else err('email', '');
+        if ($('f-password').value.length < 8) { err('password', 'Mínimo 8 caracteres'); ok = false; } else err('password', '');
+        if ($('f-password').value !== $('f-password2').value) { err('password2', 'Las contraseñas no coinciden'); ok = false; } else err('password2', '');
+        return ok;
+    }
+
+    $('btn-submit').addEventListener('click', async () => {
+        $('err-banner').hidden = true;
+        if (!validar()) return;
+        const btn = $('btn-submit');
+        const label = btn.innerHTML;
+        btn.disabled = true;
+        btn.textContent = 'Creando cuenta...';
+        const [plan, nivel] = $('f-plan').value.split('|');
+        const payload = {
+            nombre: $('f-nombre').value.trim(), apellido: $('f-apellido').value.trim(),
+            email: $('f-email').value.trim().toLowerCase(), telefono: $('f-telefono').value.trim(),
+            fecha_nacimiento: $('f-fecha').value, password: $('f-password').value,
+            plan, nivel, periodo: $('f-periodo').value
+        };
+        try {
+            const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            const d = await r.json();
+            if (d.ok) { window.location.href = d.redirect; return; }
+            if (d.errors) Object.entries(d.errors).forEach(([k, m]) => err(k === 'fecha_nacimiento' ? 'fecha' : k, m));
+            else { $('err-banner').textContent = d.error || 'Error al crear la cuenta'; $('err-banner').hidden = false; }
+        } catch (_) {
+            $('err-banner').textContent = 'No se pudo conectar con el servidor. Intentá de nuevo.';
+            $('err-banner').hidden = false;
+        }
+        btn.disabled = false;
+        btn.innerHTML = label;
+    });
+})();
+</script>
+{% endblock %}

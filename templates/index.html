@@ -1,0 +1,290 @@
+{% extends '_base.html' %}
+
+{% macro casas(n) %}{% if n.casas %}Hasta {{ n.casas }} casas{% else %}Casas ilimitadas{% endif %}{% endmacro %}
+{% macro empleados(n) %}{% if n.empleados is none %}Empleados ilimitados{% elif n.empleados == 0 %}Solo vos (sin empleados){% elif n.empleados == 1 %}1 empleado{% else %}{{ n.empleados }} empleados{% endif %}{% endmacro %}
+
+{% block content %}
+<div class="hero">
+    <div class="hero-inner">
+        {% if prueba.dias %}
+        <div class="hero-badge"><i class="bi bi-stars"></i> Nuevo · Prueba {{ prueba.dias }} días gratis</div>
+        {% endif %}
+        <h1>Gestioná tu negocio<br><span class="highlight">sin complicaciones</span></h1>
+        <p>Clientes, visitas, cobros y estadísticas. Todo en un lugar. Pensado para trabajadores independientes y pequeñas empresas de servicios.</p>
+        <div class="hero-btns">
+            <a href="{{ url_for('registro') }}" class="btn-hero-primary">
+                <i class="bi bi-rocket-takeoff"></i> {% if prueba.dias %}Empezar prueba gratis{% else %}Empezar{% endif %}
+            </a>
+            <a href="#demo" class="btn-hero-outline"><i class="bi bi-play-circle"></i> Ver demo</a>
+        </div>
+        <p class="hero-note"><i class="bi bi-shield-check"></i>
+            {% if prueba.dias %}{{ prueba.dias }} días gratis · {% if not prueba.pide_tarjeta %}Sin tarjeta · {% endif %}{% endif %}Cancelás cuando querés
+        </p>
+        <div class="hero-stats">
+            {% if textos.negocios_activos %}
+            <div class="stat-item"><div class="stat-number">{{ textos.negocios_activos }}</div><div class="stat-label">negocios activos</div></div>
+            {% endif %}
+            {% if prueba.dias %}
+            <div class="stat-item"><div class="stat-number">{{ prueba.dias }}</div><div class="stat-label">días de prueba</div></div>
+            {% endif %}
+            <div class="stat-item"><div class="stat-number">1 click</div><div class="stat-label">para cobrar por WhatsApp</div></div>
+            <div class="stat-item"><div class="stat-number">Diario</div><div class="stat-label">backup de tus datos</div></div>
+        </div>
+    </div>
+</div>
+
+<section style="background: var(--bg2);" id="demo">
+    <div class="section-inner">
+        <div class="section-label">El sistema</div>
+        <h2 class="section-title">Mirá cómo funciona</h2>
+        <p class="section-sub">Simple, rápido y desde el celular.</p>
+        <div class="carousel-wrap fade-up">
+            <div class="carousel-track" id="carousel-track">
+                <div class="carousel-slide"><i class="bi bi-display"></i><span>Panel principal</span></div>
+                <div class="carousel-slide"><i class="bi bi-people"></i><span>Gestión de clientes</span></div>
+                <div class="carousel-slide"><i class="bi bi-calendar-check"></i><span>Registro de visitas</span></div>
+                <div class="carousel-slide"><i class="bi bi-cash-stack"></i><span>Panel de cobros</span></div>
+                <div class="carousel-slide"><i class="bi bi-bar-chart"></i><span>Estadísticas</span></div>
+            </div>
+            <button class="carousel-btn carousel-prev" onclick="carouselMove(-1)" aria-label="Anterior"><i class="bi bi-chevron-left"></i></button>
+            <button class="carousel-btn carousel-next" onclick="carouselMove(1)" aria-label="Siguiente"><i class="bi bi-chevron-right"></i></button>
+            <div class="carousel-dots" id="carousel-dots"></div>
+        </div>
+    </div>
+</section>
+
+<section id="funciones">
+    <div class="section-inner">
+        <div class="section-label">Funciones</div>
+        <h2 class="section-title">Todo lo que necesitás para crecer</h2>
+        <p class="section-sub">Desde el primer cliente hasta el cobro del mes. MOBATAI cubre todo el flujo de trabajo.</p>
+        <div class="features-wrap fade-up">
+            <div class="feature-item"><div class="feature-ic"><i class="bi bi-house-door"></i></div><h3>Gestión de clientes</h3><p>Registrá tus clientes con toda su información. Organizalos por zona, country, barrio o grupo.</p></div>
+            <div class="feature-item"><div class="feature-ic"><i class="bi bi-calendar-check"></i></div><h3>Control de visitas</h3><p>Registrá cada visita con productos, fotos y observaciones. Historial completo y accesible desde el celular.</p></div>
+            <div class="feature-item"><div class="feature-ic"><i class="bi bi-cash-stack"></i></div><h3>Panel de cobros</h3><p>Cerrá el mes y gestioná pagos. Pagos parciales, saldo a favor, deudas anteriores. Todo automatizado.</p></div>
+            <div class="feature-item"><div class="feature-ic"><i class="bi bi-whatsapp"></i></div><h3>Mensajes por WhatsApp</h3><p>Generá mensajes personalizados para notificar cobros con un solo click. Plantillas editables.</p></div>
+            <div class="feature-item"><div class="feature-ic"><i class="bi bi-bar-chart"></i></div><h3>Estadísticas</h3><p>Ingresos mensuales, productos más usados y proyecciones anuales. Visualizaciones claras.</p></div>
+            <div class="feature-item"><div class="feature-ic"><i class="bi bi-boxes"></i></div><h3>Control de stock</h3><p>Llevá el stock de productos. Se actualiza automáticamente con cada visita registrada.</p></div>
+            <div class="feature-item"><div class="feature-ic"><i class="bi bi-people"></i></div><h3>Equipo</h3><p>Agregá empleados con distintos roles. Cada uno accede solo a lo que le corresponde.</p></div>
+            <div class="feature-item"><div class="feature-ic"><i class="bi bi-collection"></i></div><h3>Grupos de clientes</h3><p>Agrupá varios clientes en un solo cobro. Ideal para countries y edificios con múltiples unidades.</p></div>
+        </div>
+    </div>
+</section>
+
+<section style="background: var(--bg2);">
+    <div class="section-inner" style="max-width:680px;">
+        <div class="section-label">Cómo funciona</div>
+        <h2 class="section-title">En 4 pasos ya estás trabajando</h2>
+        <div class="steps fade-up">
+            <div class="step"><div class="step-num">1</div><div class="step-content"><h3>Creá tu cuenta</h3><p>Registrate con tu email. 30 segundos y listo.{% if not prueba.pide_tarjeta %} Sin tarjeta de crédito.{% endif %}</p></div></div>
+            <div class="step"><div class="step-num">2</div><div class="step-content"><h3>Configurá tu negocio</h3><p>Cargá tus clientes, zonas de trabajo y productos o servicios que ofrecés.</p></div></div>
+            <div class="step"><div class="step-num">3</div><div class="step-content"><h3>Registrá tus visitas</h3><p>Desde el celular, en el momento. Productos usados, fotos y observaciones.</p></div></div>
+            <div class="step"><div class="step-num">4</div><div class="step-content"><h3>Cobrá sin dolores de cabeza</h3><p>Al cierre del mes, el sistema calcula todo. Enviás el mensaje por WhatsApp y listo.</p></div></div>
+        </div>
+    </div>
+</section>
+
+<section>
+    <div class="section-inner">
+        <div class="section-label">Comparativa</div>
+        <h2 class="section-title">MOBATAI vs seguir con papel y Excel</h2>
+        <p class="section-sub">Lo que antes te llevaba horas, ahora lo hacés en minutos.</p>
+        <div class="compare-table fade-up">
+            <div class="compare-header"><div class="col-feature">¿Qué necesitás?</div><div>Papel / Excel</div><div class="col-mobatai">MOBATAI</div></div>
+            <div class="compare-row"><div class="col-feature">Registrar una visita</div><div class="col-no">Anotarlo después, fácil de olvidar</div><div class="col-mobatai"><i class="bi bi-check-circle-fill"></i> En el momento, desde el celular</div></div>
+            <div class="compare-row"><div class="col-feature">Calcular lo que te deben</div><div class="col-no">A mano, sumar visita por visita</div><div class="col-mobatai"><i class="bi bi-check-circle-fill"></i> Automático al cerrar el mes</div></div>
+            <div class="compare-row"><div class="col-feature">Avisar el cobro</div><div class="col-no">Escribir cada mensaje a mano</div><div class="col-mobatai"><i class="bi bi-check-circle-fill"></i> Un click por WhatsApp</div></div>
+            <div class="compare-row"><div class="col-feature">Historial de un cliente</div><div class="col-no">Buscar entre papeles o celdas</div><div class="col-mobatai"><i class="bi bi-check-circle-fill"></i> Todo en una pantalla</div></div>
+            <div class="compare-row"><div class="col-feature">Control de stock</div><div class="col-no">Hoja aparte, siempre desactualizada</div><div class="col-mobatai"><i class="bi bi-check-circle-fill"></i> Se descuenta solo con cada visita</div></div>
+            <div class="compare-row"><div class="col-feature">Empleados con acceso</div><div class="col-no">No es posible</div><div class="col-mobatai"><i class="bi bi-check-circle-fill"></i> Cada uno con su usuario y permisos</div></div>
+        </div>
+    </div>
+</section>
+
+<section style="background: var(--bg2);">
+    <div class="section-inner">
+        <div class="section-label">Rubros</div>
+        <h2 class="section-title">Para cualquier servicio recurrente</h2>
+        <p class="section-sub">Hoy disponible para piletería. Más rubros en camino.</p>
+        <div class="rubros-grid fade-up">
+            <span class="rubro-tag activo"><i class="bi bi-water"></i> Piletería</span>
+            {% for icono, nombre in [('tree','Jardinería'),('brush','Pintura'),('bug','Fumigación'),('stars','Limpieza'),('building','Mantenimiento'),('wrench','Plomería'),('lightning','Electricidad'),('thermometer-half','Aire acondicionado'),('fire','Gas'),('car-front','Mecánica')] %}
+            <span class="rubro-tag pronto"><i class="bi bi-{{ icono }}"></i> {{ nombre }} <span class="pronto-tag">Próximamente</span></span>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section id="precios">
+    <div class="section-inner">
+        <div class="section-label">Precios</div>
+        <h2 class="section-title">Planes simples, sin sorpresas</h2>
+        <p class="section-sub">Todas las funciones en todos los planes. Elegís según cuántas casas y empleados tenés.{% if prueba.dias %} {{ prueba.dias }} días de prueba gratis.{% endif %}</p>
+
+        {% if planes %}
+        <div class="periodo-wrap">
+            <div class="periodo-toggle" role="group" aria-label="Período de pago">
+                <button type="button" class="on" data-periodo="mensual">Mensual</button>
+                <button type="button" data-periodo="anual">Anual</button>
+            </div>
+            <div class="ahorro">2 meses gratis · {{ textos.ahorro_anual or 'Ahorrás hasta ~27%' }}*</div>
+        </div>
+
+        <div class="pricing-grid fade-up">
+            {% for p in planes %}
+            <div class="plan-card{% if p.id == destacado %} featured{% endif %}" data-plan="{{ p.id }}">
+                <div class="plan-name">{{ p.nombre }}</div>
+                <div class="plan-bajada">{{ p.bajada }}</div>
+                <div class="nivel-sel" role="group" aria-label="Nivel">
+                    {% for n in p.niveles %}<button type="button" data-nivel="{{ n.id }}"{% if loop.first %} class="on"{% endif %}>{{ n.nombre }}</button>{% endfor %}
+                </div>
+                {% for n in p.niveles %}
+                <div class="nivel-panel" data-nivel="{{ n.id }}"{% if not loop.first %} hidden{% endif %}>
+                    <div class="p-mensual">
+                        <div class="plan-price"><sup>$</sup>{{ n.mensual|pesos }}</div>
+                        <div class="plan-period">por mes</div>
+                    </div>
+                    <div class="p-anual" hidden>
+                        <div class="plan-price"><sup>$</sup>{{ n.anual|pesos }}</div>
+                        <div class="plan-period">por año · precio congelado 12 meses</div>
+                        <div class="plan-equiv">Equivale a ${{ (n.anual / 12)|round|pesos }} por mes</div>
+                        <div class="plan-transfer"><i class="bi bi-bank"></i> ${{ n.anual_transferencia|pesos }} por transferencia ({{ desc_transferencia }}% off)</div>
+                    </div>
+                    <ul class="plan-limites">
+                        <li><i class="bi bi-house-door"></i> {{ casas(n) }}</li>
+                        <li><i class="bi bi-people"></i> {{ empleados(n) }}</li>
+                        <li class="todo"><i class="bi bi-check-circle-fill"></i> Todas las funciones incluidas</li>
+                    </ul>
+                </div>
+                {% endfor %}
+                {% if prueba.dias %}<div class="plan-trial"><i class="bi bi-gift"></i> {{ prueba.dias }} días gratis</div>{% endif %}
+                <a href="{{ url_for('registro', plan=p.id, nivel=p.niveles[0].id, periodo='mensual') }}" class="plan-btn {% if p.id == destacado %}plan-btn-solid{% else %}plan-btn-ghost{% endif %}" data-cta>
+                    {% if prueba.dias %}Empezar gratis{% else %}Empezar{% endif %}
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="precios-fallback">
+            {% if textos.wa_number %}Consultanos los precios por <a href="https://wa.me/{{ textos.wa_number }}" target="_blank" rel="noopener">WhatsApp</a>.{% else %}No pudimos cargar los precios. Probá de nuevo en un rato.{% endif %}
+        </div>
+        {% endif %}
+
+        <div class="incluye fade-up">
+            <h3>Todos los planes incluyen</h3>
+            <ul>
+                <li><i class="bi bi-check-circle-fill"></i> Clientes y visitas desde el celular</li>
+                <li><i class="bi bi-check-circle-fill"></i> Panel de cobros y cierre de mes</li>
+                <li><i class="bi bi-check-circle-fill"></i> Mensajes y recordatorios por WhatsApp</li>
+                <li><i class="bi bi-check-circle-fill"></i> Comprobantes en PDF</li>
+                <li><i class="bi bi-check-circle-fill"></i> Estadísticas y reportes</li>
+                <li><i class="bi bi-check-circle-fill"></i> Control de stock</li>
+                <li><i class="bi bi-check-circle-fill"></i> Grupos de clientes</li>
+                <li><i class="bi bi-check-circle-fill"></i> 4 roles con permisos</li>
+                <li><i class="bi bi-check-circle-fill"></i> Backup diario de tus datos</li>
+            </ul>
+        </div>
+
+        <p class="precios-nota">
+            Precios en pesos argentinos. Pagás con Mercado Pago; el plan anual también por transferencia con {{ desc_transferencia }}% de descuento.<br>
+            * Estimado: los precios mensuales se ajustan cada trimestre por IPC × 1,5 y el anual queda congelado 12 meses. El ahorro real depende de la inflación.
+        </p>
+    </div>
+</section>
+
+<section id="faq" style="background: var(--bg2);">
+    <div class="section-inner" style="max-width: 720px;">
+        <div class="section-label">FAQ</div>
+        <h2 class="section-title">Preguntas frecuentes</h2>
+        {% set faq = [
+            ('¿Necesito instalar algo?', 'No. MOBATAI es 100% web. Lo usás desde el navegador del celular o la computadora, sin instalar nada. También podés "instalarlo" en la pantalla de inicio del celular.'),
+            ('¿Puedo probarlo antes de pagar?', ('Sí. Todos los planes tienen ' ~ prueba.dias ~ ' días de prueba gratis.' ~ ('' if prueba.pide_tarjeta else ' No pedimos tarjeta para empezar.')) if prueba.dias else None),
+            ('¿Qué pasa cuando vence el período de prueba?', 'Tu cuenta queda pausada pero los datos se conservan. Elegís un plan, lo pagás y se activa.' if prueba.dias else None),
+            ('¿Cómo se paga?', 'Mensual: por Mercado Pago, con débito automático. Anual: por Mercado Pago o por transferencia bancaria con ' ~ desc_transferencia ~ '% de descuento. Cuando se acredita el pago, el plan queda activo.'),
+            ('¿Los precios aumentan?', 'Los precios mensuales se ajustan cada 3 meses según la inflación (IPC del trimestre × 1,5) y te avisamos antes. Si pagás anual, el precio queda congelado los 12 meses.'),
+            ('¿Puedo agregar empleados?', 'Sí. Cada plan trae una cantidad de empleados, sin contarte a vos: Individual Base solo vos, Plus 3; Profesional Base 5, Plus 10; Empresa Base 20, Plus 40, Ilimitado sin límite. Hay 4 roles (Propietario, Admin, Supervisor y Empleado) y cada uno entra con su usuario y sus permisos.'),
+            ('¿Qué pasa si llego al límite de casas o empleados?', 'Subís de nivel o de plan cuando quieras. No perdés nada de lo que ya cargaste.'),
+            ('¿Puedo tener varios negocios con la misma cuenta?', 'Sí. Con una sola cuenta gestionás varios negocios, cada uno con sus datos, empleados y configuración. Cada negocio tiene su plan, y del segundo en adelante tienen ' ~ desc_negocio ~ '% de descuento.'),
+            ('¿Hay beneficio por recomendar MOBATAI?', 'Sí. Por cada negocio que recomendás y paga su primer mes, ganás 1 mes gratis. Y el negocio que recomendaste paga su primer mes al 50%.'),
+            ('¿Puedo cancelar cuando quiero?', 'Sí, sin permanencia ni penalidades. Si cancelás, el plan sigue activo hasta el fin del período pagado. Podés hacerlo desde el Botón de baja.'),
+            ('¿Dónde se guardan mis datos?', 'En servidores seguros, y nunca los compartimos con terceros. Hacemos un backup diario de toda la base, que se guarda 30 días fuera del servidor. Podés pedir una copia de tus datos por mail o que los borremos por completo cuando quieras.'),
+        ] %}
+        <div class="faq-list fade-up">
+            {% for q, a in faq if a %}
+            <div class="faq-item">
+                <div class="faq-q">{{ q }} <i class="bi bi-plus-lg"></i></div>
+                <div class="faq-a">{{ a }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<div class="cta-section">
+    <h2>¿Listo para ordenar tu negocio?</h2>
+    <p>{% if prueba.dias %}{{ prueba.dias }} días gratis. {% if not prueba.pide_tarjeta %}Sin tarjeta. {% endif %}{% endif %}Empezás en 2 minutos.</p>
+    <a href="{{ url_for('registro') }}" class="btn-hero-primary" style="font-size:1.05rem;padding:16px 44px;margin:0 auto;">
+        <i class="bi bi-rocket-takeoff"></i> {% if prueba.dias %}Crear cuenta gratis{% else %}Crear cuenta{% endif %}
+    </a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function() {
+    const track = document.getElementById('carousel-track');
+    const dotsWrap = document.getElementById('carousel-dots');
+    if (!track) return;
+    const slides = track.querySelectorAll('.carousel-slide');
+    let current = 0;
+    slides.forEach((_, i) => {
+        const d = document.createElement('div');
+        d.className = 'carousel-dot' + (i === 0 ? ' active' : '');
+        d.onclick = () => goTo(i);
+        dotsWrap.appendChild(d);
+    });
+    function goTo(n) {
+        current = (n + slides.length) % slides.length;
+        track.style.transform = `translateX(-${current * 100}%)`;
+        dotsWrap.querySelectorAll('.carousel-dot').forEach((d, i) => d.classList.toggle('active', i === current));
+    }
+    window.carouselMove = (dir) => goTo(current + dir);
+    setInterval(() => goTo(current + 1), 4000);
+})();
+
+document.querySelectorAll('.faq-q').forEach(q => {
+    q.addEventListener('click', () => {
+        const item = q.closest('.faq-item');
+        const wasOpen = item.classList.contains('open');
+        document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+        if (!wasOpen) item.classList.add('open');
+    });
+});
+
+(function() {
+    const empezar = {{ url_for('registro')|tojson }};
+    let periodo = 'mensual';
+    function actualizar(card) {
+        const nivel = card.querySelector('.nivel-sel button.on').dataset.nivel;
+        card.querySelectorAll('.nivel-panel').forEach(p => p.hidden = p.dataset.nivel !== nivel);
+        card.querySelectorAll('.p-mensual').forEach(e => e.hidden = periodo !== 'mensual');
+        card.querySelectorAll('.p-anual').forEach(e => e.hidden = periodo !== 'anual');
+        const q = new URLSearchParams({ plan: card.dataset.plan, nivel, periodo });
+        card.querySelector('[data-cta]').href = empezar + '?' + q.toString();
+    }
+    const cards = document.querySelectorAll('#precios .plan-card');
+    cards.forEach(card => {
+        card.querySelectorAll('.nivel-sel button').forEach(b => b.addEventListener('click', () => {
+            card.querySelectorAll('.nivel-sel button').forEach(x => x.classList.toggle('on', x === b));
+            actualizar(card);
+        }));
+        actualizar(card);
+    });
+    document.querySelectorAll('.periodo-toggle button').forEach(b => b.addEventListener('click', () => {
+        periodo = b.dataset.periodo;
+        document.querySelectorAll('.periodo-toggle button').forEach(x => x.classList.toggle('on', x === b));
+        cards.forEach(actualizar);
+    }));
+})();
+</script>
+{% endblock %}

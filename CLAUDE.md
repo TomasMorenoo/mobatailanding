@@ -14,9 +14,11 @@ MOBATAI es un SaaS multi-tenant para trabajadores independientes y pequeñas emp
 
 ## Estado actual
 
-Hay una landing funcional en `index.html` con diseño oscuro (fondo `#0a0f1e`), navbar, hero, sección de features y planes.
+App Flask propia (`app.py`, `templates/`, `static/landing.css`). Repo separado del sistema: se conecta solo por API.
 
-También existe `registro.html` — formulario de registro de nuevos usuarios.
+- Planes, precios y prueba: `GET {SISTEMA_API_URL}/cuenta/api/planes` desde el servidor, cacheado 5 min. Si falla, muestra aviso.
+- Registro (`/registro`) y botones de baja/arrepentimiento: el navegador postea directo al sistema (CORS).
+- `/admin` + `config.json`: WhatsApp, negocios activos y texto de ahorro anual (token `ADMIN_TOKEN`).
 
 El sitio está containerizado con Docker (`Dockerfile` + `docker-compose.yml`) y deployado en `mobatai.com` via Nginx Proxy Manager en el VPS `66.97.38.2`.
 
@@ -28,7 +30,9 @@ El sitio está containerizado con Docker (`Dockerfile` + `docker-compose.yml`) y
 
 ## Stack
 
-HTML + CSS + JS vanilla. Sin frameworks. Bootstrap Icons + Google Fonts (Inter).
+Flask + Jinja + gunicorn. JS vanilla. Bootstrap Icons + Google Fonts (Inter).
+
+Local: `SISTEMA_URL=http://localhost:5001 python app.py` (puerto 5010). Agregar el origen local a `CORS_ORIGINS` del sistema.
 
 ## Deploy
 
