@@ -24,9 +24,8 @@ El sitio está containerizado con Docker (`Dockerfile` + `docker-compose.yml`) y
 
 ## Pendiente
 
-- [ ] Integrar pasarela de pagos para los planes (MercadoPago o Stripe)
-- [ ] Conectar el registro con el backend de `system.mobatai.com`
-- [ ] SEO básico (meta tags, og:image)
+- [ ] og:image y favicon
+- Pasarela de pagos (Mercado Pago): va en el sistema, no en la landing.
 
 ## Stack
 
