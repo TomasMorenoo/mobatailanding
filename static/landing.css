@@ -438,3 +438,10 @@ footer a:hover { color: var(--muted); }
 .sol-ok h2 { margin-top: 0; }
 .sol-ok .codigo { font-size: 1.8rem; font-weight: 800; color: var(--text); letter-spacing: 2px; margin: .5rem 0 1rem; }
 @media (max-width: 520px) { .form-row { grid-template-columns: 1fr !important; } }
+.pw-wrap { position: relative; }
+.pw-wrap input { padding-right: 2.6rem; }
+.pw-ver { position: absolute; right: .55rem; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--muted); cursor: pointer; padding: 4px; line-height: 1; font-size: 1rem; }
+.pw-ver:hover { color: var(--text); }
+.pw-reglas { list-style: none; padding: 0; margin: -.25rem 0 1.25rem; display: grid; gap: .2rem; }
+.pw-reglas li { font-size: .8rem; color: var(--muted2); }
+.pw-reglas li.ok { color: var(--green); }

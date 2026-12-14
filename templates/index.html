@@ -6,25 +6,27 @@
 {% block content %}
 <div class="hero">
     <div class="hero-inner">
-        {% if prueba.dias %}
+        {% if final and prueba.dias %}
         <div class="hero-badge"><i class="bi bi-stars"></i> Nuevo · Prueba {{ prueba.dias }} días gratis</div>
         {% endif %}
         <h1>Gestioná tu negocio<br><span class="highlight">sin complicaciones</span></h1>
         <p>Clientes, visitas, cobros y estadísticas. Todo en un lugar. Pensado para trabajadores independientes y pequeñas empresas de servicios.</p>
         <div class="hero-btns">
             <a href="{{ url_for('registro') }}" class="btn-hero-primary">
-                <i class="bi bi-rocket-takeoff"></i> {% if prueba.dias %}Empezar prueba gratis{% else %}Empezar{% endif %}
+                <i class="bi bi-rocket-takeoff"></i> {% if final and prueba.dias %}Empezar prueba gratis{% else %}Crear cuenta{% endif %}
             </a>
             <a href="#demo" class="btn-hero-outline"><i class="bi bi-play-circle"></i> Ver demo</a>
         </div>
+        {% if final %}
         <p class="hero-note"><i class="bi bi-shield-check"></i>
             {% if prueba.dias %}{{ prueba.dias }} días gratis · {% if not prueba.pide_tarjeta %}Sin tarjeta · {% endif %}{% endif %}Cancelás cuando querés
         </p>
+        {% endif %}
         <div class="hero-stats">
             {% if textos.negocios_activos %}
             <div class="stat-item"><div class="stat-number">{{ textos.negocios_activos }}</div><div class="stat-label">negocios activos</div></div>
             {% endif %}
-            {% if prueba.dias %}
+            {% if final and prueba.dias %}
             <div class="stat-item"><div class="stat-number">{{ prueba.dias }}</div><div class="stat-label">días de prueba</div></div>
             {% endif %}
             <div class="stat-item"><div class="stat-number">1 click</div><div class="stat-label">para cobrar por WhatsApp</div></div>
@@ -76,7 +78,7 @@
         <div class="section-label">Cómo funciona</div>
         <h2 class="section-title">En 4 pasos ya estás trabajando</h2>
         <div class="steps fade-up">
-            <div class="step"><div class="step-num">1</div><div class="step-content"><h3>Creá tu cuenta</h3><p>Registrate con tu email. 30 segundos y listo.{% if not prueba.pide_tarjeta %} Sin tarjeta de crédito.{% endif %}</p></div></div>
+            <div class="step"><div class="step-num">1</div><div class="step-content"><h3>Creá tu cuenta</h3><p>Registrate con tu email. 30 segundos y listo.{% if final and not prueba.pide_tarjeta %} Sin tarjeta de crédito.{% endif %}</p></div></div>
             <div class="step"><div class="step-num">2</div><div class="step-content"><h3>Configurá tu negocio</h3><p>Cargá tus clientes, zonas de trabajo y productos o servicios que ofrecés.</p></div></div>
             <div class="step"><div class="step-num">3</div><div class="step-content"><h3>Registrá tus visitas</h3><p>Desde el celular, en el momento. Productos usados, fotos y observaciones.</p></div></div>
             <div class="step"><div class="step-num">4</div><div class="step-content"><h3>Cobrá sin dolores de cabeza</h3><p>Al cierre del mes, el sistema calcula todo. Enviás el mensaje por WhatsApp y listo.</p></div></div>
@@ -115,6 +117,7 @@
     </div>
 </section>
 
+{% if final %}
 <section id="precios">
     <div class="section-inner">
         <div class="section-label">Precios</div>
@@ -191,6 +194,7 @@
         </p>
     </div>
 </section>
+{% endif %}
 
 <section id="faq" style="background: var(--bg2);">
     <div class="section-inner" style="max-width: 720px;">
@@ -198,15 +202,15 @@
         <h2 class="section-title">Preguntas frecuentes</h2>
         {% set faq = [
             ('¿Necesito instalar algo?', 'No. MOBATAI es 100% web. Lo usás desde el navegador del celular o la computadora, sin instalar nada. También podés "instalarlo" en la pantalla de inicio del celular.'),
-            ('¿Puedo probarlo antes de pagar?', ('Sí. Todos los planes tienen ' ~ prueba.dias ~ ' días de prueba gratis.' ~ ('' if prueba.pide_tarjeta else ' No pedimos tarjeta para empezar.')) if prueba.dias else None),
-            ('¿Qué pasa cuando vence el período de prueba?', 'Tu cuenta queda pausada pero los datos se conservan. Elegís un plan, lo pagás y se activa.' if prueba.dias else None),
-            ('¿Cómo se paga?', 'Mensual: por Mercado Pago, con débito automático. Anual: por Mercado Pago o por transferencia bancaria con ' ~ desc_transferencia ~ '% de descuento. Cuando se acredita el pago, el plan queda activo.'),
-            ('¿Los precios aumentan?', 'Los precios mensuales se ajustan cada 3 meses según la inflación (IPC del trimestre × 1,5) y te avisamos antes. Si pagás anual, el precio queda congelado los 12 meses.'),
-            ('¿Puedo agregar empleados?', 'Sí. Cada plan trae una cantidad de empleados, sin contarte a vos: Individual Base solo vos, Plus 3; Profesional Base 5, Plus 10; Empresa Base 20, Plus 40, Ilimitado sin límite. Hay 4 roles (Propietario, Admin, Supervisor y Empleado) y cada uno entra con su usuario y sus permisos.'),
-            ('¿Qué pasa si llego al límite de casas o empleados?', 'Subís de nivel o de plan cuando quieras. No perdés nada de lo que ya cargaste.'),
-            ('¿Puedo tener varios negocios con la misma cuenta?', 'Sí. Con una sola cuenta gestionás varios negocios, cada uno con sus datos, empleados y configuración. Cada negocio tiene su plan, y del segundo en adelante tienen ' ~ desc_negocio ~ '% de descuento.'),
-            ('¿Hay beneficio por recomendar MOBATAI?', 'Sí. Por cada negocio que recomendás y paga su primer mes, ganás 1 mes gratis. Y el negocio que recomendaste paga su primer mes al 50%.'),
-            ('¿Puedo cancelar cuando quiero?', 'Sí, sin permanencia ni penalidades. Si cancelás, el plan sigue activo hasta el fin del período pagado. Podés hacerlo desde el Botón de baja.'),
+            ('¿Puedo probarlo antes de pagar?', ('Sí. Todos los planes tienen ' ~ prueba.dias ~ ' días de prueba gratis.' ~ ('' if prueba.pide_tarjeta else ' No pedimos tarjeta para empezar.')) if final and prueba.dias else None),
+            ('¿Qué pasa cuando vence el período de prueba?', 'Tu cuenta queda pausada pero los datos se conservan. Elegís un plan, lo pagás y se activa.' if final and prueba.dias else None),
+            ('¿Cómo se paga?', ('Mensual: por Mercado Pago, con débito automático. Anual: por Mercado Pago o por transferencia bancaria con ' ~ desc_transferencia ~ '% de descuento. Cuando se acredita el pago, el plan queda activo.') if final else None),
+            ('¿Los precios aumentan?', 'Los precios mensuales se ajustan cada 3 meses según la inflación (IPC del trimestre × 1,5) y te avisamos antes. Si pagás anual, el precio queda congelado los 12 meses.' if final else None),
+            ('¿Puedo agregar empleados?', 'Sí. Cada plan trae una cantidad de empleados, sin contarte a vos: Individual Base solo vos, Plus 3; Profesional Base 5, Plus 10; Empresa Base 20, Plus 40, Ilimitado sin límite. Hay 4 roles (Propietario, Admin, Supervisor y Empleado) y cada uno entra con su usuario y sus permisos.' if final else 'Sí. Hay 4 roles (Propietario, Admin, Supervisor y Empleado) y cada uno entra con su usuario y sus permisos.'),
+            ('¿Qué pasa si llego al límite de casas o empleados?', 'Subís de nivel o de plan cuando quieras. No perdés nada de lo que ya cargaste.' if final else None),
+            ('¿Puedo tener varios negocios con la misma cuenta?', ('Sí. Con una sola cuenta gestionás varios negocios, cada uno con sus datos, empleados y configuración. Cada negocio tiene su plan, y del segundo en adelante tienen ' ~ desc_negocio ~ '% de descuento.') if final else 'Sí. Con una sola cuenta gestionás varios negocios, cada uno con sus datos, empleados y configuración.'),
+            ('¿Hay beneficio por recomendar MOBATAI?', 'Sí. Por cada negocio que recomendás y paga su primer mes, ganás 1 mes gratis. Y el negocio que recomendaste paga su primer mes al 50%.' if final else None),
+            ('¿Puedo cancelar cuando quiero?', 'Sí, sin permanencia ni penalidades. Si cancelás, el plan sigue activo hasta el fin del período pagado. Podés hacerlo desde el Botón de baja.' if final else None),
             ('¿Dónde se guardan mis datos?', 'En servidores seguros, y nunca los compartimos con terceros. Hacemos un backup diario de toda la base, que se guarda 30 días fuera del servidor. Podés pedir una copia de tus datos por mail o que los borremos por completo cuando quieras.'),
         ] %}
         <div class="faq-list fade-up">
@@ -222,9 +226,9 @@
 
 <div class="cta-section">
     <h2>¿Listo para ordenar tu negocio?</h2>
-    <p>{% if prueba.dias %}{{ prueba.dias }} días gratis. {% if not prueba.pide_tarjeta %}Sin tarjeta. {% endif %}{% endif %}Empezás en 2 minutos.</p>
+    <p>{% if final and prueba.dias %}{{ prueba.dias }} días gratis. {% if not prueba.pide_tarjeta %}Sin tarjeta. {% endif %}{% endif %}Empezás en 2 minutos.</p>
     <a href="{{ url_for('registro') }}" class="btn-hero-primary" style="font-size:1.05rem;padding:16px 44px;margin:0 auto;">
-        <i class="bi bi-rocket-takeoff"></i> {% if prueba.dias %}Crear cuenta gratis{% else %}Crear cuenta{% endif %}
+        <i class="bi bi-rocket-takeoff"></i> {% if final and prueba.dias %}Crear cuenta gratis{% else %}Crear cuenta{% endif %}
     </a>
 </div>
 {% endblock %}

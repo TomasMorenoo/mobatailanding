@@ -24,10 +24,10 @@
         <a href="{{ url_for('index') }}" class="logo">MOBA<span>TAI</span></a>
         <div class="nav-links">
             <a href="{{ url_for('index') }}#funciones">Funciones</a>
-            <a href="{{ url_for('index') }}#precios">Precios</a>
+            {% if final %}<a href="{{ url_for('index') }}#precios">Precios</a>{% endif %}
             <a href="{{ url_for('index') }}#faq">FAQ</a>
             <a href="{{ login_url }}">Iniciar sesión</a>
-            <a href="{{ url_for('registro') }}" class="nav-cta">{% if prueba.dias %}Empezar gratis{% else %}Empezar{% endif %}</a>
+            <a href="{{ url_for('registro') }}" class="nav-cta">{% if final and prueba.dias %}Empezar gratis{% else %}Crear cuenta{% endif %}</a>
         </div>
     </div>
 </nav>
@@ -37,11 +37,13 @@
 <footer>
     <div class="footer-inner">
         <div class="footer-links">
-            <a href="{{ url_for('index') }}#precios">Precios</a>
+            {% if final %}<a href="{{ url_for('index') }}#precios">Precios</a>{% endif %}
             <a href="{{ url_for('terminos') }}">Términos y condiciones</a>
             <a href="{{ url_for('privacidad') }}">Privacidad</a>
+            {% if final %}
             <a href="{{ url_for('arrepentimiento') }}">Botón de arrepentimiento</a>
             <a href="{{ url_for('baja') }}">Botón de baja</a>
+            {% endif %}
             {% if textos.wa_number %}<a href="https://wa.me/{{ textos.wa_number }}">Contacto</a>{% endif %}
         </div>
         <p>&copy; {{ anio }} MOBATAI</p>

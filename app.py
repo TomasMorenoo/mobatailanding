@@ -14,7 +14,7 @@ CONFIG_DEFAULT = os.path.join(BASE, 'config.json')
 CONFIG_PATH = os.getenv('CONFIG_PATH', CONFIG_DEFAULT)
 CACHE_SEG = int(os.getenv('PLANES_CACHE_SEG', '300'))
 CAMPOS_CONFIG = ('wa_number', 'negocios_activos', 'ahorro_anual')
-SIN_DATOS = {'planes': [], 'prueba': {'dias': 0, 'pide_tarjeta': False}, 'destacado': None,
+SIN_DATOS = {'etapa': 'prueba', 'planes': [], 'prueba': {'dias': 0, 'pide_tarjeta': False}, 'destacado': None,
              'descuento_transferencia': 10, 'descuento_negocio_adicional': 30}
 
 app = Flask(__name__)
@@ -51,7 +51,8 @@ def leer_config():
 
 def _ctx():
     d = datos_sistema()
-    return dict(planes=d['planes'], prueba=d['prueba'], destacado=d['destacado'],
+    final = d.get('etapa') == 'final'
+    return dict(final=final, planes=d['planes'], prueba=d['prueba'], destacado=d['destacado'],
                 desc_transferencia=d['descuento_transferencia'],
                 desc_negocio=d['descuento_negocio_adicional'],
                 textos=leer_config(), sistema_url=SISTEMA_URL,
@@ -71,12 +72,16 @@ def index_viejo():
 
 @app.route('/precios')
 def precios():
+    if not _ctx()['final']:
+        return redirect(url_for('index'))
     return redirect(url_for('index') + '#precios')
 
 
 @app.route('/registro')
 def registro():
     ctx = _ctx()
+    if not ctx['final']:
+        return render_template('registro.html', **ctx)
     planes = {p['id']: p for p in ctx['planes']}
     plan = request.args.get('plan')
     if plan not in planes:
@@ -109,11 +114,15 @@ def privacidad():
 
 @app.route('/arrepentimiento')
 def arrepentimiento():
+    if not _ctx()['final']:
+        return redirect(url_for('index'))
     return render_template('arrepentimiento.html', **_ctx())
 
 
 @app.route('/baja')
 def baja():
+    if not _ctx()['final']:
+        return redirect(url_for('index'))
     return render_template('baja.html', **_ctx())
 
 
