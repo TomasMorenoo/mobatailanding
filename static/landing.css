@@ -445,3 +445,6 @@ footer a:hover { color: var(--muted); }
 .pw-reglas { list-style: none; padding: 0; margin: -.25rem 0 1.25rem; display: grid; gap: .2rem; }
 .pw-reglas li { font-size: .8rem; color: var(--muted2); }
 .pw-reglas li.ok { color: var(--green); }
+.tel-wrap { display: flex; gap: .5rem; }
+.tel-wrap select { width: auto; flex: 0 0 auto; max-width: 45%; }
+.tel-wrap input { flex: 1; min-width: 0; }

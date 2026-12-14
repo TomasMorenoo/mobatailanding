@@ -34,11 +34,22 @@
             <div class="fld"><label for="f-apellido">Apellido *</label><input id="f-apellido" autocomplete="family-name"><div class="err" id="e-apellido"></div></div>
         </div>
         <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
-            <div class="fld"><label for="f-dni">DNI *</label><input id="f-dni" inputmode="numeric" maxlength="10" placeholder="30123456"><div class="err" id="e-dni"></div></div>
+            <div class="fld"><label for="f-dni">DNI *</label><input id="f-dni" inputmode="numeric" maxlength="10" placeholder="30.123.456"><div class="err" id="e-dni"></div></div>
             <div class="fld"><label for="f-fecha">Fecha de nacimiento *</label><input id="f-fecha" type="date" autocomplete="bday"><div class="err" id="e-fecha"></div></div>
         </div>
         <div class="fld"><label for="f-email">Email *</label><input id="f-email" type="email" autocomplete="email"><div class="err" id="e-email"></div></div>
-        <div class="fld"><label for="f-telefono">Teléfono *</label><input id="f-telefono" type="tel" autocomplete="tel" placeholder="11 1234-5678"><div class="err" id="e-telefono"></div></div>
+        <div class="fld">
+            <label for="f-telefono">Teléfono (WhatsApp) *</label>
+            <div class="tel-wrap">
+                <select id="f-pais" aria-label="Código de país">
+                    {% for cod, nombre in [('54','Argentina'),('598','Uruguay'),('56','Chile'),('595','Paraguay'),('591','Bolivia'),('55','Brasil'),('51','Perú'),('57','Colombia'),('593','Ecuador'),('58','Venezuela'),('52','México'),('34','España'),('1','EE.UU. / Canadá')] %}
+                    <option value="{{ cod }}"{% if cod == '54' %} selected{% endif %}>{{ nombre }} +{{ cod }}</option>
+                    {% endfor %}
+                </select>
+                <input id="f-telefono" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="11 1234-5678">
+            </div>
+            <div class="err" id="e-telefono"></div>
+        </div>
         <div class="fld">
             <label for="f-password">Contraseña *</label>
             <div class="pw-wrap"><input id="f-password" type="password" autocomplete="new-password"><button type="button" class="pw-ver" data-for="f-password" aria-label="Ver contraseña"><i class="bi bi-eye"></i></button></div>
@@ -115,7 +126,45 @@
         b.innerHTML = ver ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
     }));
 
-    $('f-dni').addEventListener('input', () => { $('f-dni').value = $('f-dni').value.replace(/\D/g, '').slice(0, 8); });
+    const AREAS_3 = new Set(['220','221','223','230','236','237','249','260','261','263','264','266','280','291',
+        '294','297','298','299','336','341','342','343','345','348','351','353','358','362',
+        '364','370','376','379','380','381','383','385','387','388']);
+    const soloNum = s => s.replace(/\D/g, '');
+    const dniNum = () => soloNum($('f-dni').value);
+    const esAR = () => $('f-pais').value === '54';
+    function telNum() {
+        let d = soloNum($('f-telefono').value);
+        const cod = $('f-pais').value;
+        if (esAR()) {
+            if (d.startsWith('549')) d = d.slice(3);
+            else if (d.length > 10 && d.startsWith('54')) d = d.slice(2);
+            if (d.startsWith('0')) d = d.slice(1);
+            return d.slice(0, 10);
+        }
+        if (d.length > 8 && d.startsWith(cod)) d = d.slice(cod.length);
+        d = d.replace(/^0+/, '');
+        return d.slice(0, 15 - cod.length);
+    }
+    const telCompleto = () => $('f-pais').value + (esAR() ? '9' : '') + telNum();
+    function fmtDni(d) {
+        d = d.slice(0, 8);
+        return d.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+    function fmtTel(d) {
+        const area = d.startsWith('11') ? 2 : AREAS_3.has(d.slice(0, 3)) ? 3 : 4;
+        const medio = area === 2 ? 4 : area === 3 ? 3 : 2;
+        let s = d.slice(0, area);
+        if (d.length > area) s += ' ' + d.slice(area, area + medio);
+        if (d.length > area + medio) s += '-' + d.slice(area + medio);
+        return s;
+    }
+    $('f-dni').addEventListener('input', () => { $('f-dni').value = fmtDni(soloNum($('f-dni').value)); });
+    function actualizarTel() {
+        $('f-telefono').value = esAR() ? fmtTel(telNum()) : telNum();
+        $('f-telefono').placeholder = esAR() ? '11 1234-5678' : 'Número sin el código de país';
+    }
+    $('f-telefono').addEventListener('input', actualizarTel);
+    $('f-pais').addEventListener('change', actualizarTel);
 
     let t = null;
     $('f-email').addEventListener('input', () => {
@@ -133,8 +182,10 @@
     function validar() {
         let ok = true;
         const v = id => $('f-' + id).value.trim();
-        ['nombre','apellido','telefono','fecha'].forEach(id => { const m = v(id) ? '' : 'Requerido'; err(id, m); if (m) ok = false; });
-        if (!/^\d{7,8}$/.test(v('dni'))) { err('dni', 'DNI inválido (7 u 8 números)'); ok = false; } else err('dni', '');
+        ['nombre','apellido','fecha'].forEach(id => { const m = v(id) ? '' : 'Requerido'; err(id, m); if (m) ok = false; });
+        if (!/^\d{7,8}$/.test(dniNum())) { err('dni', 'DNI inválido (7 u 8 números)'); ok = false; } else err('dni', '');
+        const tl = telNum().length;
+        if (esAR() ? tl !== 10 : tl < 6) { err('telefono', esAR() ? 'Con característica, 10 números (ej. 11 1234-5678)' : 'Número incompleto'); ok = false; } else err('telefono', '');
         if (!v('email').includes('@')) { err('email', 'Email inválido'); ok = false; } else err('email', '');
         const [clave, coincide] = claveOk();
         if (!clave) { err('password', 'La contraseña no cumple los requisitos'); ok = false; } else err('password', '');
@@ -150,8 +201,8 @@
         btn.disabled = true;
         btn.textContent = 'Creando cuenta...';
         const payload = {
-            nombre: $('f-nombre').value.trim(), apellido: $('f-apellido').value.trim(), dni: $('f-dni').value.trim(),
-            email: $('f-email').value.trim().toLowerCase(), telefono: $('f-telefono').value.trim(),
+            nombre: $('f-nombre').value.trim(), apellido: $('f-apellido').value.trim(), dni: dniNum(),
+            email: $('f-email').value.trim().toLowerCase(), telefono: telCompleto(),
             fecha_nacimiento: $('f-fecha').value, password: $('f-password').value
         };
         if (FINAL) {
